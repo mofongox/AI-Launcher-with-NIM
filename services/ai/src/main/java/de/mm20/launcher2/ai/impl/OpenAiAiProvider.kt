@@ -3,6 +3,7 @@ package de.mm20.launcher2.ai.impl
 import de.mm20.launcher2.ai.AiKeyStore
 import de.mm20.launcher2.ai.AiMessage
 import de.mm20.launcher2.ai.AiProvider
+import de.mm20.launcher2.ai.apiName
 import de.mm20.launcher2.preferences.AiProviderType
 import io.ktor.client.*
 import io.ktor.client.request.*
@@ -32,7 +33,7 @@ class OpenAiAiProvider(
             putJsonArray("messages") {
                 messages.forEach { msg ->
                     addJsonObject {
-                        put("role", msg.role.name)
+                        put("role", msg.role.apiName)
                         put("content", msg.content)
                     }
                 }
@@ -66,8 +67,8 @@ class OpenAiAiProvider(
     override suspend fun classify(text: String, labels: List<String>): String? {
         val result = StringBuilder()
         chat(listOf(
-            AiMessage(AiMessage.Role.system, "Classify the input into exactly one of: ${labels.joinToString(", ")}. Respond with only the label."),
-            AiMessage(AiMessage.Role.user, text),
+            AiMessage(AiMessage.Role.System, "Classify the input into exactly one of: ${labels.joinToString(", ")}. Respond with only the label."),
+            AiMessage(AiMessage.Role.User, text),
         )).collect { result.append(it) }
         return labels.firstOrNull { result.toString().trim().equals(it, ignoreCase = true) }
     }

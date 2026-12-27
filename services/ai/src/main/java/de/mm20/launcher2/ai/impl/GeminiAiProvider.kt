@@ -29,9 +29,9 @@ class GeminiAiProvider(
         val url = "https://generativelanguage.googleapis.com/v1beta/models/$model:streamGenerateContent?key=$apiKey&alt=sse"
 
         val contents = buildJsonArray {
-            messages.filter { it.role != AiMessage.Role.system }.forEach { msg ->
+            messages.filter { it.role != AiMessage.Role.System }.forEach { msg ->
                 addJsonObject {
-                    put("role", if (msg.role == AiMessage.Role.user) "user" else "model")
+                    put("role", if (msg.role == AiMessage.Role.User) "user" else "model")
                     putJsonArray("parts") {
                         addJsonObject { put("text", msg.content) }
                     }
@@ -41,7 +41,7 @@ class GeminiAiProvider(
 
         val requestBody = buildJsonObject {
             put("contents", contents)
-            messages.firstOrNull { it.role == AiMessage.Role.system }?.let { sys ->
+            messages.firstOrNull { it.role == AiMessage.Role.System }?.let { sys ->
                 putJsonObject("systemInstruction") {
                     putJsonArray("parts") {
                         addJsonObject { put("text", sys.content) }
@@ -77,8 +77,8 @@ class GeminiAiProvider(
     override suspend fun classify(text: String, labels: List<String>): String? {
         val result = StringBuilder()
         chat(listOf(
-            AiMessage(AiMessage.Role.system, "Classify the input into exactly one of: ${labels.joinToString(", ")}. Respond with only the label."),
-            AiMessage(AiMessage.Role.user, text),
+            AiMessage(AiMessage.Role.System, "Classify the input into exactly one of: ${labels.joinToString(", ")}. Respond with only the label."),
+            AiMessage(AiMessage.Role.User, text),
         )).collect { result.append(it) }
         return labels.firstOrNull { result.toString().trim().equals(it, ignoreCase = true) }
     }
