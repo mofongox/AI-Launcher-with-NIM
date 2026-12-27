@@ -33,7 +33,7 @@ internal class ProactiveSuggestionsRepositoryImpl(
             emit(emptyList())
         } else {
             try {
-                emit(Json.decodeFromString(raw))
+                emit(Json.decodeFromString<List<SuggestedItem>>(raw))
             } catch (_: Exception) {
                 emit(emptyList())
             }
