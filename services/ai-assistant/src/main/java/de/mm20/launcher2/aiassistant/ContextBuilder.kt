@@ -36,7 +36,8 @@ internal class ContextBuilder(
             sb.appendLine("Upcoming calendar events:")
             val eventFmt = SimpleDateFormat("EEE HH:mm", Locale.getDefault())
             events.forEach { event ->
-                sb.appendLine("  - ${event.label} at ${eventFmt.format(Date(event.startTime))}")
+                val startTime = event.startTime?.let { eventFmt.format(Date(it)) }
+                sb.appendLine("  - ${event.label}${startTime?.let { " at $it" } ?: ""}")
             }
         }
 
